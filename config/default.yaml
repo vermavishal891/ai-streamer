@@ -1,0 +1,25 @@
+total_stream_time: 10800
+number_of_games: 6
+time_per_game: 1800
+discovery_mode: broad
+allowed_websites: []
+blocked_websites: []
+game_categories:
+  - arcade
+  - puzzle
+  - platformer
+personality_mode: daily
+daily_personality_schedule:
+  monday: tryhard_coach
+  tuesday: chill_philosopher
+  wednesday: rage_lite_comedian
+  thursday: overconfident_noob
+  friday: speedrunner_goblin
+  saturday: random
+  sunday: random
+voice_provider: elevenlabs
+twitch_channel: ""
+obs_scene: AI Stream
+humor_level: max_edge_safe
+safety_mode: strict
+timezone: Asia/Kolkata

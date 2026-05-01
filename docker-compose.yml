@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ai_streamer
+      POSTGRES_USER: ai_streamer
+      POSTGRES_PASSWORD: ai_streamer
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://ai_streamer:ai_streamer@postgres:5432/ai_streamer
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO"]
+    depends_on:
+      - backend
+      - redis
+      - postgres
+
+  beat:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    command: ["celery", "-A", "app.celery_app.celery_app", "beat", "--loglevel=INFO"]
+    depends_on:
+      - redis
+      - postgres
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_WS_BASE_URL: ws://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+  browser-runner:
+    build:
+      context: .
+      dockerfile: browser-runner/Dockerfile
+    environment:
+      BACKEND_URL: http://backend:8000
+      STREAM_FRAME_PATH: /stream/frame.png
+    depends_on:
+      - backend
+      - obs
+    volumes:
+      - stream-frame:/stream
+    ports:
+      - "6081:6081"
+
+  obs:
+    build:
+      context: .
+      dockerfile: obs/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OBS_WEBSOCKET_PASSWORD: ${OBS_WEBSOCKET_PASSWORD:-ai-streamer}
+    shm_size: "2gb"
+    volumes:
+      - stream-frame:/stream:ro
+    ports:
+      - "4455:4455"
+      - "5900:5900"
+      - "6080:6080"
+
+volumes:
+  postgres-data:
+  stream-frame:

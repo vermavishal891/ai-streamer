@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+postgres-data/
+*.log
+.test-output/
